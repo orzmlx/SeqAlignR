@@ -2,3 +2,15 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# R CMD check output
+SeqAlignR.Rcheck/
+
+# Build artifacts and editor files
+*.o
+*.so
+*.rds
+demo/*.png
+.DS_Store
+.github
+.Rbuildignore
