@@ -20,6 +20,13 @@
 #' A mismatch is shown by the red arrows, a match by the blue arrows, and a gap by the green arrows.
 #' The alignment(s) with the highest score are highlighted with thick gray borders.
 #'
+#' Plotting requires the alignment to contain a score matrix in \code{x$value_mat}. If you created
+#' the alignment with \code{return_value_mat = FALSE}, re-run \code{align_sequences(..., return_value_mat = TRUE)}
+#' before calling \code{plot()}.
+#'
+#' To avoid freezing the graphics device for very large alignments, plotting is skipped when the
+#' matrix has more than \code{getOption("SeqAlignR.plot.max_cells", 2e6)} cells.
+#'
 #' @references
 #' The implementation is inspired by the visualization \href{https://gist.github.com/slowkow/508393}{(code)} by Kamil Slowikowski (\href{https://orcid.org/0000-0002-2843-6370}{ORCID}).
 #'
@@ -34,6 +41,25 @@ plot.alignment <- function(x, ...) {
   metadata <- x$metadata
   path_loc <- x$path_loc
   arrow_col <- x$arrow_col
+
+  if (is.null(mat) || !is.matrix(mat)) {
+    stop(
+      "Cannot plot because 'value_mat' is missing. Re-run align_sequences(..., return_value_mat = TRUE) before plotting.",
+      call. = FALSE
+    )
+  }
+
+  max_cells <- getOption("SeqAlignR.plot.max_cells", 2e6)
+  if (is.finite(max_cells) && (nrow(mat) * ncol(mat)) > max_cells) {
+    warning(
+      sprintf(
+        "Alignment matrix is too large to plot (%d x %d = %d cells). Increase options(SeqAlignR.plot.max_cells=...) or use smaller inputs.",
+        nrow(mat), ncol(mat), nrow(mat) * ncol(mat)
+      ),
+      call. = FALSE
+    )
+    return(invisible(x))
+  }
 
   oldpar <- par(mar = c(.8, .8, 4.8, .8), no.readonly = TRUE)
   on.exit(par(oldpar))
@@ -52,7 +78,12 @@ plot.alignment <- function(x, ...) {
   # Add bold labels for the first column
   text(1, nrow(mat):1, labels = c("", "", rownames(mat)[3:nrow(mat)]), font = 2)
 
-  mtext("Needleman-Wunsch", side = 3, line = 2.8, cex = 1.5, font = 1.9)
+  method_name <- if (!is.null(metadata$method) && identical(metadata$method, "smith-waterman")) {
+    "Smith-Waterman"
+  } else {
+    "Needleman-Wunsch"
+  }
+  mtext(method_name, side = 3, line = 2.8, cex = 1.5, font = 1.9)
 
   mtext(paste("match =", metadata$match),
         side = 3, line = 0.8, adj=0.2,
@@ -69,8 +100,8 @@ plot.alignment <- function(x, ...) {
   # change to gray/black border - area with/without arrows
   for (i in 1:nrow(mat)) {
     for (j in 1:ncol(mat)) {
-      i <- nrow(path_loc) - i + 2
-      rect(j - 0.5, i - 0.5, j + 0.5, i + 0.5, lwd = 1,
+      rm <- nrow(path_loc) - i + 2
+      rect(j - 0.5, rm - 0.5, j + 0.5, rm + 0.5, lwd = 1,
            border = "#c1c1c1" # lightgray
       )
     }
@@ -82,7 +113,7 @@ plot.alignment <- function(x, ...) {
       if (path_loc[i, j]) {
         rm <- nrow(path_loc) - (i + 1) + 2
         rect(j + 0.5, rm - 0.5, j + 1.5, rm + 0.5, lwd = 3.7,
-             border = "#ababab",
+             border = "#ababab"
         )
       }
     }

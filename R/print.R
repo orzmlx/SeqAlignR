@@ -22,11 +22,15 @@
 #'
 print.alignment <- function(x, ...){
   alignments <- x$alignments
-  mat <- x$value_mat
-  md <- x$metadata
-  x <- length(md$seq1) + 1
-  y <- length(md$seq2) + 1
-  cat("Alignments with a max score of ", mat[y,x],"\n", sep="")
+  
+  # Get max score: use score field if available (Smith-Waterman), otherwise from matrix (Needleman-Wunsch)
+  max_score <- if (!is.null(x$score)) x$score else {
+    mat <- x$value_mat
+    md <- x$metadata
+    mat[length(md$seq2) + 1, length(md$seq1) + 1]
+  }
+  
+  cat("Alignments with a max score of ", max_score, "\n", sep="")
   for (align in alignments) {
     s1 <- strsplit(align$Seq1, "")[[1]]
     s2 <- strsplit(align$Seq2, "")[[1]]
@@ -43,4 +47,6 @@ print.alignment <- function(x, ...){
     cat(align$Seq2, ...)
     cat("\n\n")
   }
+
+  invisible(x)
 }

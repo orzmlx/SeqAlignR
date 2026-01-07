@@ -23,6 +23,13 @@ by the rows. The first column and first row are left bank, meaning a gap. Each c
 The subtitle states the \code{match}, \code{mismatch} and gap penalty \code{d} used in the algorithm.
 A mismatch is shown by the red arrows, a match by the blue arrows, and a gap by the green arrows.
 The alignment(s) with the highest score are highlighted with thick gray borders.
+
+Plotting requires the alignment to contain a score matrix in \code{x$value_mat}. If you created
+the alignment with \code{return_value_mat = FALSE}, re-run \code{align_sequences(..., return_value_mat = TRUE)}
+before calling \code{plot()}.
+
+To avoid freezing the graphics device for very large alignments, plotting is skipped when the
+matrix has more than \code{getOption("SeqAlignR.plot.max_cells", 2e6)} cells.
 }
 \examples{
 seq1 <- "GCATGCG"

@@ -5,12 +5,24 @@
 
 # R CMD check output
 SeqAlignR.Rcheck/
+..Rcheck/
 
-# Build artifacts and editor files
+# Built tarballs
+*.tar.gz
+
+# Compiled artifacts
 *.o
 *.so
-*.rds
-demo/*.png
+*.dll
+*.dylib
+*.a
+
+# Local plot output
+Rplots.pdf
+
+# Editor / OS
+.vscode/
 .DS_Store
-.github
-.Rbuildignore
+
+# Local scratch scripts
+*debug*.R

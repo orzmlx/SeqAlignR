@@ -1,0 +1,84 @@
+```{r}
+
+library(devtools)
+load_all(".")
+
+# Use strings
+X <- "AAT"
+Y <- "GGCACGTCTTTGACTAG"
+
+result <- align_sequences(X, Y, 
+                         d = -1, 
+                         mismatch = -1, 
+                         match = 2,
+                         method = "needleman")
+
+print(result$value_mat)
+print(result$arrows)
+print(result$path_loc)
+print(result$path_scores)
+```
+```{r}
+plot.alignment(result)
+
+
+```
+
+
+```{r}
+
+#X <- "TGGTA"
+#Y <- "GGCACTTGTATTGGTGACTAG"
+
+
+X <- "GTACGT"
+Y <- "ACGTTAGGTTTTTTGATGTAT" 
+result <- align_sequences(X, Y, 
+                         d = -1, 
+                         mismatch = -1, 
+                         match = 2,
+                         method = "smith-waterman",
+                         backtrace = "all",
+                         return_value_mat = TRUE,
+                         max_paths = 100)
+plot.alignment(result)
+cat("Algorithm:", result$metadata$method, "\n")
+cat("Max score:", result$score, "\n")
+cat("Aligned seq1:", paste(result$X_align, collapse=""), "\n")
+cat("Aligned seq2:", paste(result$Y_align, collapse=""), "\n")
+cat("Path score:", result$path_scores[1], "\n")
+cat("Matrix:\n")
+print(result$value_mat)
+
+
+```
+
+
+```{r}
+set.seed(20260107)
+X <- paste0(sample(c("A", "C", "G", "T"), 800, replace = TRUE), collapse = "")
+Y_vec <- sample(c("A", "C", "G", "T"), 5000, replace = TRUE)
+insert_at <- 2500
+Y_vec[insert_at:(insert_at + nchar(X) - 1)] <- strsplit(X, "")[[1]]
+Y <- paste0(Y_vec, collapse = "")
+
+cat(sprintf("Case sizes: |X|=%d, |Y|=%d\n", nchar(X), nchar(Y)))
+
+# 1) backtrace=one
+res_one <- align_sequences(
+  X, Y,
+  d = -1, mismatch = -1, match = 2,
+  method = "smith-waterman",
+  backtrace = "one",
+  return_value_mat = FALSE,
+  max_paths = 1
+)
+print.alignment(res_one)
+cat("Algorithm:", res_one$metadata$method, "\n")
+cat("Max score:", res_one$score, "\n")
+cat("Aligned seq1:", paste(res_one$X_align, collapse=""), "\n")
+cat("Aligned seq2:", paste(res_one$Y_align, collapse=""), "\n")
+cat("Path score:", res_one$path_scores[1], "\n")
+cat("Matrix:\n")
+print(res_one$value_mat)
+```

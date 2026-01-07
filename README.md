@@ -6,6 +6,22 @@
 # SeqAlignR - Sequence Alignment and Visualization Tool
 Sequence alignment and visualization tool designed to enhance understanding of sequence alignment algorithms, such as the Needleman-Wunsch algorithm. Through detailed matrix plot visualizations with arrows illustrating the path of different alignments, users can gain insights into how these algorithms score and identify optimal alignments between two sequences.
 
+SeqAlignR also includes a Smith-Waterman local alignment implementation aimed at the common search scenario where the target sequence is much longer than the query (n >> m). For this mode, the computational core is implemented in C++ (Rcpp), and when you only need a single best traceback you can set `backtrace = "one"` and `return_value_mat = FALSE` to avoid constructing and returning the full score matrix.
+
+## Smith-Waterman (local alignment)
+
+SeqAlignR provides a Smith-Waterman implementation optimized for the common pattern-matching/search use case where:
+
+- `seq1` is a short query (length `m`)
+- `seq2` is a much longer target (length `n`), i.e. `n >> m`
+
+Key behavior and performance notes:
+
+- **C++ core (Rcpp)**: the dynamic programming (DP) computation is performed in C++ to reduce R overhead.
+- **Low-memory mode for single traceback**: when you set `backtrace = "one"` and `return_value_mat = FALSE`, the algorithm keeps only two DP columns in memory. This reduces numeric DP memory from $O(mn)$ to $O(m)$.
+- **Plotting requires the score matrix**: `plot(alignment)` needs `value_mat`, so use `return_value_mat = TRUE` if you want to visualize.
+- **Multiple paths can explode**: `backtrace = "all"` may enumerate many optimal paths; use `max_paths` to cap the output.
+
 ## Installation
 To use the `SeqAlignR` package, simply run:
 ```R
@@ -56,5 +72,40 @@ GCATG-CG
 | ||  |  
 G-ATTACA
 ```
+
+### Smith-Waterman example (n >> m)
+
+Fast local alignment for search-like usage (single best traceback, no score matrix returned):
+
+```R
+seq1 <- "ACGTACGT"  # query (m)
+seq2 <- paste0(rep("TTTACGTACGTA", 10), collapse = "")  # target (n), n >> m
+
+alignment2 <- align_sequences(
+	seq1, seq2,
+	d = -1, mismatch = -1, match = 2,
+	method = "smith-waterman",
+	backtrace = "one",
+	return_value_mat = FALSE,
+	max_paths = 1
+)
+print(alignment2)
+```
+
+To plot a Smith-Waterman alignment, re-run with `return_value_mat = TRUE`:
+
+```R
+alignment2_plot <- align_sequences(
+	seq1, seq2,
+	d = -1, mismatch = -1, match = 2,
+	method = "smith-waterman",
+	backtrace = "one",
+	return_value_mat = TRUE,
+	max_paths = 1
+)
+plot(alignment2_plot)
+```
+
+![png](/demo/smith_waterman_case_01.png)
 
 

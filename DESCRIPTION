@@ -1,21 +1,37 @@
 Package: SeqAlignR
 Type: Package
 Title: Sequence Alignment and Visualization Tool
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: c(
-    person("Leonard", "Persson Norblad", email="leonard.norblad@gmail.com", role=c("aut", "cre"), comment = c(ORCID="0009-0004-8562-4118")),
-    person("Kamil", "Slowikowski", email = "kslowikowski@gmail.com", role = c("ctb"), comment = c(ORCID = "0000-0002-2843-6370")))
-Description: Computes the optimal alignment of two character sequences.
-    Visualizes the result of the alignment in a matrix plot.
-    Needleman, Saul B.; Wunsch, Christian D. (1970) "A general method applicable to the search for similarities in the amino acid sequence of two proteins" <doi:10.1016/0022-2836(70)90057-4>.
+    person("Leonard", "Persson Norblad",
+      email = "leonard.norblad@gmail.com",
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0004-8562-4118")
+    ),
+    person("Kamil", "Slowikowski",
+      email = "kslowikowski@gmail.com",
+      role = "ctb",
+      comment = c(ORCID = "0000-0002-2843-6370")
+    )
+  )
+Author: Leonard Persson Norblad [aut, cre] (ORCID: <https://orcid.org/0009-0004-8562-4118>), Kamil Slowikowski [ctb] (ORCID: <https://orcid.org/0000-0002-2843-6370>)
+Maintainer: Leonard Persson Norblad <leonard.norblad@gmail.com>
+Description: Computes optimal alignments of two character sequences using
+    global (Needleman-Wunsch) and local (Smith-Waterman) dynamic programming.
+    Visualizes the alignment score matrix and optimal traceback path(s) in a
+    matrix plot.
+    Needleman, Saul B.; Wunsch, Christian D. (1970) "A general method applicable
+    to the search for similarities in the amino acid sequence of two proteins"
+    <doi:10.1016/0022-2836(70)90057-4>.
+    Smith, Temple F.; Waterman, Michael S. (1981) "Identification of common
+    molecular subsequences" <doi:10.1016/0022-2836(81)90087-5>.
 Imports:
-    plot.matrix,
     graphics,
-    Rcpp
+    plot.matrix,
+    Rcpp (>= 1.0.0)
 LinkingTo: Rcpp
 License: GPL-3
 Encoding: UTF-8
 LazyData: true
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
-Maintainer: Leonard Persson Norblad <leonard.norblad@gmail.com>
